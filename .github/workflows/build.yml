@@ -1,0 +1,50 @@
+name: build
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch: {}
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: |
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Gerar o .exe
+        run: pyinstaller --onefile --windowed --name Digitalizar src/digitalizar.py
+
+      - name: Hash do .exe
+        id: hash
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash dist/Digitalizar.exe -Algorithm SHA256).Hash
+          "sha256=$h" >> $env:GITHUB_OUTPUT
+          $h | Out-File sha256.txt -NoNewline
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Digitalizar-windows
+          path: |
+            dist/Digitalizar.exe
+            sha256.txt
+
+      - name: Publicar na Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Digitalizar.exe
+            sha256.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
