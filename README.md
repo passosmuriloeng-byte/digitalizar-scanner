@@ -28,7 +28,7 @@ scoop bucket add digitalizar https://github.com/passosmuriloeng-byte/scoop-digit
 scoop install digitalizar
 
 # Winget (depois de aceito no repositório oficial)
-winget install Digitalizar.Digitalizar
+winget install MuriloPassos.Digitalizar
 ```
 
 ## Rodar a partir do código
